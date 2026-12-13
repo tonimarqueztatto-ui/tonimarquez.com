@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<meta name="referrer" content="no-referrer" />
+<title>Tu presupuesto · Toni Márquez</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#0a0a0a" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0a; --bg-2: #121212; --card: #161616; --line: #262626; --line-2: #3a3a3a;
+    --text: #f5f5f4; --muted: #a3a3a3; --faint: #6b6b6b;
+    --accent: #e11d2a; --accent-2: #ff3b47; --accent-tint: rgba(225,29,42,0.14);
+    --gradient: linear-gradient(90deg, #b3121f, #e11d2a, #ff3b47);
+    --ok: #4ade80; --warn: #fbbf24;
+  }
+  body { background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .logo { font-size: 18px; font-weight: 800; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+  .logo span { color: var(--accent-2); }
+  .ig { font-size: 13px; font-weight: 700; color: var(--muted); text-decoration: none; }
+  main { max-width: 560px; margin: 0 auto; padding: 28px 16px 60px; position: relative; }
+  .blob { position: fixed; z-index: -1; width: 700px; height: 700px; top: -420px; left: 50%; transform: translateX(-50%); background: radial-gradient(circle at 40% 40%, rgba(225,29,42,.25), transparent 60%); filter: blur(60px); pointer-events: none; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+  h1 { font-size: clamp(26px, 6vw, 34px); font-weight: 700; letter-spacing: -.03em; line-height: 1.15; margin: 8px 0 10px; }
+  h1 .red, .red { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { color: var(--muted); font-size: 15.5px; }
+  .card { background: rgba(22,22,22,.92); border: 1px solid var(--line); border-radius: 22px; padding: 20px; margin-top: 18px; }
+  .card h2 { font-size: 17px; font-weight: 800; letter-spacing: -.01em; margin-bottom: 10px; }
+  .idea { white-space: pre-wrap; overflow-wrap: anywhere; color: #e5e5e5; font-size: 15px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 10px; background: var(--bg-2); color: var(--muted); border: 1px solid var(--line); }
+  .price { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; font-size: 15px; }
+  .price dt { color: var(--muted); }
+  .price dd { font-weight: 700; text-align: right; }
+  .price dd.big { font-size: 22px; font-weight: 800; }
+  .note { font-size: 13.5px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+  .note b { color: var(--text); }
+  .quote-note { margin-top: 12px; padding: 12px 14px; background: var(--bg-2); border-radius: 14px; font-size: 14.5px; color: #e5e5e5; white-space: pre-wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 20px; border-radius: 12px; border: 0; font-weight: 700; font-size: 15.5px; text-decoration: none; background: linear-gradient(90deg, #b3121f, #e11d2a, #b3121f); background-size: 200% 100%; color: #fff; transition: background-position .4s, transform .15s; }
+  .btn:hover { background-position: 100% 50%; transform: translateY(-1px); }
+  .btn:disabled { opacity: .45; cursor: default; transform: none; }
+  .btn.ghost { background: transparent; border: 1.5px solid var(--line-2); }
+  .btn.wa { background: #1f9d55; }
+  .stack { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  /* Selector de día y hora */
+  .daybar { display: flex; align-items: center; gap: 8px; }
+  .nav { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; font-size: 16px; }
+  .nav:disabled { opacity: .3; cursor: default; }
+  .days { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .day { border: 1px solid var(--line-2); background: transparent; border-radius: 12px; padding: 8px 0; text-align: center; line-height: 1.15; }
+  .day small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+  .day strong { display: block; font-size: 16px; margin-top: 3px; }
+  .day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+  .day[aria-pressed="true"] small { color: #fff; }
+  .day:disabled { opacity: .28; cursor: default; }
+  .month { font-size: 13.5px; font-weight: 800; margin: 12px 0 0; text-transform: capitalize; }
+  .h { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); font-weight: 700; margin: 14px 0 8px; }
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+  .slot { border: 1px solid var(--line-2); background: transparent; border-radius: 12px; padding: 11px 0; font-weight: 700; font-size: 15px; }
+  .slot:hover { border-color: var(--accent); }
+  .slot[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+  .empty { color: var(--muted); font-size: 14px; padding: 10px 0; }
+  .err { background: rgba(225,29,42,.12); border: 1px solid rgba(225,29,42,.35); color: #ffb4b9; border-radius: 12px; padding: 11px 14px; font-size: 14px; margin-top: 12px; }
+  .warn { background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.35); color: #fde68a; border-radius: 12px; padding: 11px 14px; font-size: 14px; margin-top: 14px; line-height: 1.45; }
+  /* Instrucciones del Bizum */
+  .bizum { display: grid; gap: 10px; margin-top: 4px; }
+  .bz { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .bz span { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .bz b { display: block; font-size: 19px; font-weight: 800; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+  .bz button { flex: none; border: 1px solid var(--line-2); background: transparent; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
+  .ok-ico { width: 54px; height: 54px; border-radius: 50%; background: rgba(74,222,128,.12); color: var(--ok); display: flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 12px; }
+  .wait-ico { width: 54px; height: 54px; border-radius: 50%; background: rgba(251,191,36,.12); color: var(--warn); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px; }
+  .loading { text-align: center; color: var(--muted); padding: 50px 0; }
+  .loading i { display: block; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); margin: 0 auto 12px; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .demo { background: #3a2f00; color: #ffd84d; font-size: 12px; font-weight: 700; text-align: center; padding: 6px; }
+  footer { text-align: center; color: var(--faint); font-size: 12px; padding: 0 16px 30px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #fff; color: #111; padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; z-index: 10; }
+  @media (max-width: 400px) { .day strong { font-size: 14px; } .day small { font-size: 9px; } .card { padding: 16px; } }
+  @media (prefers-reduced-motion: reduce) { .loading i { animation: none; } }
+</style>
+</head>
+<body>
+<div id="demo"></div>
+<header><a class="logo" href="./">Toni <span>Márquez</span></a><a class="ig" href="https://www.instagram.com/toni_marquez_tattoo" target="_blank" rel="noopener">@toni_marquez_tattoo</a></header>
+<div class="blob" aria-hidden="true"></div>
+<main id="root" aria-live="polite"><div class="loading"><i></i>Cargando tu presupuesto…</div></main>
+<footer>Toni Márquez Tattoo · <a href="./">Volver a la web</a></footer>
+
+<script>
+(function(){
+  // URL /exec del sistema de Toni (Apps Script). Vacío = modo demo con un presupuesto de ejemplo.
+  var API_URL = 'https://script.google.com/macros/s/AKfycbw--Aeswh2wTHKp8PwZoxgCon0ylyq3e4uaBE4_qkHaon8rBUyS32WqCTAvBn9iMLuSXw/exec';
+  var DEMO = !API_URL, TIMEOUT_MS = 30000;
+  var root = document.getElementById('root');
+  var q = new URLSearchParams(location.search), link = { q: q.get('q') || '', t: q.get('t') || '' };
+  var info = null, state = { week: 0, day: '', time: '', busy: false, changing: false }, held = null;
+  var DOW = ['dom','lun','mar','mié','jue','vie','sáb'], MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function parseYmd(s){ var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function longDate(k){ var d = parseYmd(k), t = DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; return t.charAt(0).toUpperCase() + t.slice(1); }
+  function fmtPhone(p){ return String(p || '').replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3'); }
+  function toast(m){ var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 2600); }
+  function copy(text, ok){ try { navigator.clipboard.writeText(text).then(function(){ toast(ok); }, function(){ toast('Mantén pulsado para copiar'); }); } catch (e) { toast('Mantén pulsado para copiar'); } }
+  function contact(text){
+    return 'https://wa.me/34' + ((info && info.whatsapp) || '681803230') + (text ? '?text=' + encodeURIComponent(text) : '');
+  }
+  function contactLabel(){ return 'Escribir a Toni por WhatsApp'; }
+
+  /* Red */
+  function fetchJSON(url, opts){
+    var ctrl = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if (ctrl) ctrl.abort(); }, TIMEOUT_MS);
+    if (ctrl) opts = Object.assign({}, opts || {}, { signal: ctrl.signal });
+    return fetch(url, opts).then(function(r){ clearTimeout(t); return r.json().catch(function(e){ throw { net: true, cause: e }; }); }, function(e){ clearTimeout(t); throw { net: true, cause: e }; });
+  }
+  function retry(fn, times){ var go = function(n){ return fn().catch(function(e){ if (e && e.net && n < times) return wait(1200 * n).then(function(){ return go(n + 1); }); throw e; }); }; return go(1); }
+  function newRid(){ var a = new Uint8Array(18); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  // Cada envío lleva un identificador: si la respuesta llega rota (pasa en el navegador de Instagram), se recoge del servidor sin repetir nada
+  function safePost(payload){
+    var rid = newRid(), body = JSON.stringify(Object.assign({ rid: rid }, link, payload));
+    var good = function(r){ return !!r && (r.ok === false ? r.error !== 'bad_request' && r.error !== 'pending' : !!r.ref); };
+    var recover = function(n){
+      return wait(900 * n).then(function(){ return fetchJSON(API_URL + '?action=result&rid=' + rid); })
+        .then(function(r){ if (good(r)) return r; if (n < 6) return recover(n + 1); throw { net: true }; },
+              function(e){ if (n < 6) return recover(n + 1); throw e && e.net ? e : { net: true }; });
+    };
+    return fetchJSON(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body })
+      .then(function(r){ return good(r) ? r : recover(1); }, function(){ return recover(1); });
+  }
+
+  /* Modo demo: presupuesto de ejemplo para ver la página sin sistema */
+  function demoInfo(){
+    var days = {}, now = new Date(), from = ymd(now);
+    for (var i = 0; i < 60; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), wd = d.getDay(), list = [];
+      if (i >= 2 && wd >= 1 && wd <= 6) (wd === 6 ? ['09:30', '10:00', '10:30', '12:00', '12:30', '13:00'] : ['14:30', '15:00', '16:30', '17:00', '18:30', '19:00']).forEach(function(t, k){ if ((i + k) % 3) list.push(t); });
+      if (wd === 6) list = list.filter(function(t){ return t < '13:00'; });
+      days[ymd(d)] = list;
+    }
+    return { ok: true, id: 'TM000000-DEMO', estado: 'presupuestada', name: 'Laura', idea: 'El nombre de mi hija en lettering en el antebrazo,\ncon su fecha de nacimiento debajo.',
+      estilo: 'Lettering', size: 'Mediano (10–15 cm)', zona: 'Brazo o antebrazo', price: '150 €–180 €', minutes: 120, duration: '2 h', sessions: 1,
+      note: 'Incluye el diseño. Te lo enseño antes de empezar y lo ajustamos juntos.', deposit: '50 €', holdH: 24, cancelH: 48, place: 'Mollet del Vallès',
+      business: 'Toni Márquez Tattoo', instagram: 'toni_marquez_tattoo', whatsapp: '', bizum: '600000000', concept: 'TM000000-DEMO', from: from, days: days };
+  }
+
+  function load(){
+    root.innerHTML = '<div class="loading"><i></i>Cargando tu presupuesto…</div>';
+    if (DEMO) { document.getElementById('demo').innerHTML = '<div class="demo">Modo demo: presupuesto de ejemplo, no se guarda nada</div>'; info = demoInfo(); return draw(); }
+    if (!link.q || !link.t) return showError('invalid');
+    retry(function(){ return fetchJSON(API_URL + '?' + new URLSearchParams({ action: 'quote', q: link.q, t: link.t })); }, 3)
+      .then(function(j){ if (!j.ok) return showError(j.error || 'invalid'); info = j; draw(); })
+      .catch(function(){ showError(''); });
+  }
+
+  function showError(code){
+    var e = code === 'invalid' ? ['Este enlace no funciona', 'Puede que se haya copiado incompleto. Pídele a Toni que te lo mande otra vez.']
+      : ['No se ha podido cargar tu presupuesto', 'Revisa tu conexión y vuelve a intentarlo. Si sigue sin funcionar, escribe a Toni.'];
+    root.innerHTML = '<p class="eyebrow">Tu presupuesto</p><h1>' + esc(e[0]) + '</h1><p class="lead">' + esc(e[1]) + '</p><div class="stack">' +
+      (code ? '' : '<button class="btn" id="again">Volver a intentarlo</button>') +
+      '<a class="btn ghost" href="' + contact() + '" target="_blank" rel="noopener">Escribir a Toni por WhatsApp</a></div>';
+    var a = document.getElementById('again'); if (a) a.onclick = load;
+  }
+
+  function summary(){
+    var i = info;
+    return '<div class="card"><h2>Tu idea</h2><div class="idea">' + esc(i.idea) + '</div><div class="chips">' +
+      [i.size, i.estilo, i.zona].filter(Boolean).map(function(c){ return '<span class="chip">' + esc(c) + '</span>'; }).join('') + '</div></div>' +
+      (i.price ? '<div class="card"><h2>Presupuesto</h2><dl class="price"><dt>Precio</dt><dd class="big">' + esc(i.price) + '</dd>' +
+      '<dt>Duración' + (i.sessions > 1 ? ' de cada sesión' : '') + '</dt><dd>' + esc(i.duration) + '</dd>' +
+      (i.sessions > 1 ? '<dt>Sesiones</dt><dd>' + i.sessions + '</dd>' : '') +
+      '<dt>Señal para reservar</dt><dd>' + esc(i.deposit) + '</dd></dl>' +
+      (i.note ? '<div class="quote-note">' + esc(i.note) + '</div>' : '') +
+      '<p class="note">La señal se paga por Bizum y <b>se descuenta del precio final</b>. Si necesitas cambiar la fecha, avisa con más de ' + i.cancelH + ' horas y la conservas.</p></div>' : '');
+  }
+
+  function draw(){
+    var i = info, h = '';
+    if (i.estado === 'solicitud') {
+      h = '<p class="eyebrow">Tu presupuesto</p><h1>Estoy preparando <span class="red">tu presupuesto</span></h1><p class="lead">Hola ' + esc(i.name) + ', he recibido tu solicitud. Te escribo en cuanto tenga el precio.</p>' + summary();
+    } else if (i.estado === 'presupuestada' || (i.estado === 'reservada' && state.changing)) {
+      h = '<p class="eyebrow">Tu presupuesto</p><h1>Hola ' + esc(i.name) + ', <span class="red">elige tu hora</span></h1><p class="lead">Aquí tienes el precio de tu tatuaje. Elige el día y la hora que mejor te vengan.</p>' +
+        (i.expired && !state.changing ? '<div class="warn">La hora que habías elegido se liberó porque no llegó la señal a tiempo. Puedes elegir otra.</div>' : '') +
+        summary() + '<div class="card" id="picker"><h2>Elige día y hora</h2>' + picker() + '</div>';
+    } else if (i.estado === 'reservada') {
+      h = holdView();
+    } else if (i.estado === 'confirmada') {
+      h = '<div class="ok-ico" aria-hidden="true">✓</div><p class="eyebrow">Cita confirmada</p><h1>¡Nos vemos el <span class="red">' + esc(lc(i.when)) + '</span>!</h1>' +
+        '<p class="lead">Tu señal está recibida y tu hora reservada en ' + esc(i.place) + '.</p>' + summary() +
+        '<div class="card"><h2>Antes de venir</h2><p class="note" style="margin-top:0">Descansa, come bien, hidrata la zona los días antes y evita el alcohol las 24 horas anteriores. Trae ropa cómoda que deje la zona a mano.</p></div>' +
+        '<div class="stack"><a class="btn ghost" href="' + esc(gcal()) + '" target="_blank" rel="noopener">Añadir a mi calendario</a><a class="btn ghost" href="' + esc(contact('¡Hola Toni! Te escribo por mi cita (' + i.id + ').')) + '" target="_blank" rel="noopener">' + contactLabel() + '</a></div>';
+    } else {
+      var msgs = { realizada: ['Tatuaje hecho', 'Este tatuaje ya está hecho. ¡Gracias por confiar en mí! Si quieres otro, pide presupuesto en la web.'],
+        no_vino: ['Esta cita ya pasó', 'Si quieres una nueva, escríbeme.'], cancelada: ['Cita cancelada', 'Esta cita está cancelada. Si quieres retomarla, escríbeme.'],
+        descartada: ['Presupuesto no disponible', 'Este presupuesto ya no está disponible. Si quieres hablarlo, escríbeme.'] }[i.estado] || ['Tu presupuesto', 'Escríbeme para cualquier cosa.'];
+      h = '<p class="eyebrow">Tu presupuesto</p><h1>' + esc(msgs[0]) + '</h1><p class="lead">' + esc(msgs[1]) + '</p><div class="stack"><a class="btn" href="./#quiz">Pedir otro presupuesto</a><a class="btn ghost" href="' + esc(contact('')) + '" target="_blank" rel="noopener">' + contactLabel() + '</a></div>';
+    }
+    root.innerHTML = h;
+  }
+  function lc(s){ s = String(s || ''); return s.charAt(0).toLowerCase() + s.slice(1); }
+
+  function picker(){
+    var keys = Object.keys(info.days || {}).sort(), pages = Math.ceil(keys.length / 7), any = keys.some(function(k){ return info.days[k].length; });
+    if (!any) return '<p class="empty">Ahora mismo no tengo huecos libres para esta sesión. Escríbeme y te busco uno.</p><a class="btn ghost" href="' + esc(contact('¡Hola Toni! No encuentro hueco para mi tatuaje (' + info.id + ').')) + '" target="_blank" rel="noopener">' + contactLabel() + '</a>';
+    if (!state.day) { var f = keys.filter(function(k){ return info.days[k].length; })[0]; state.week = Math.floor(keys.indexOf(f) / 7); }
+    var page = keys.slice(state.week * 7, state.week * 7 + 7), d0 = parseYmd(page[0]);
+    var h = '<div class="daybar"><button type="button" class="nav" data-act="prev" aria-label="Semana anterior"' + (state.week === 0 ? ' disabled' : '') + '>‹</button><div class="days">';
+    page.forEach(function(k){
+      var d = parseYmd(k), has = info.days[k].length > 0;
+      h += '<button type="button" class="day" data-day="' + k + '" aria-pressed="' + (k === state.day) + '"' + (has ? '' : ' disabled') + ' aria-label="' + DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()] + (has ? '' : ', sin huecos') + '"><small>' + DOW[d.getDay()] + '</small><strong>' + d.getDate() + '</strong></button>';
+    });
+    h += '</div><button type="button" class="nav" data-act="next" aria-label="Semana siguiente"' + (state.week >= pages - 1 ? ' disabled' : '') + '>›</button></div>';
+    h += '<div class="month">' + MESES[d0.getMonth()] + ' ' + d0.getFullYear() + '</div>';
+    if (state.day) {
+      var list = info.days[state.day] || [], mo = list.filter(function(t){ return +t.slice(0, 2) < 14; }), af = list.filter(function(t){ return +t.slice(0, 2) >= 14; });
+      var grp = function(title, arr){ if (!arr.length) return ''; return '<div class="h">' + title + '</div><div class="slots">' + arr.map(function(t){ return '<button type="button" class="slot" data-time="' + t + '" aria-pressed="' + (t === state.time) + '">' + t + '</button>'; }).join('') + '</div>'; };
+      h += grp('Mañana', mo) + grp('Tarde', af);
+    } else h += '<p class="empty">Toca un día para ver las horas libres.</p>';
+    if (state.error) h += '<div class="err" role="alert">' + esc(state.error) + '</div>';
+    if (state.day && state.time) h += '<div class="stack"><button type="button" class="btn" data-act="hold"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Un momento…' : 'Reservar el ' + esc(lc(longDate(state.day))) + ' a las ' + state.time) + '</button>' +
+      '<p class="note" style="margin-top:0;text-align:center">Te la guardo unas horas (hasta ' + info.holdH + ' h) para que me mandes la señal de ' + esc(info.deposit) + ' por Bizum. Al reservar te digo hasta cuándo.</p></div>';
+    if (state.changing) h += '<div class="stack" style="margin-top:8px"><button type="button" class="btn ghost" data-act="keep">Mantener mi hora (' + esc(lc(info.when)) + ')</button></div>';
+    return h;
+  }
+
+  function holdView(){
+    var i = info, until = i.until || (held && held.until) || '';
+    return '<div class="wait-ico" aria-hidden="true">⏳</div><p class="eyebrow">Falta la señal</p><h1>Tu hora está <span class="red">apartada</span></h1>' +
+      '<p class="lead"><b style="color:var(--text)">' + esc(i.when) + '</b>. Para confirmarla, mándame la señal por Bizum antes del <b style="color:var(--text)">' + esc(lc(until)) + '</b>. Si no llega, la hora se libera para otra persona.</p>' +
+      '<div class="card"><h2>Bizum de la señal</h2><div class="bizum">' +
+      '<div class="bz"><div><span>Importe</span><b>' + esc(i.deposit) + '</b></div></div>' +
+      (i.bizum ? '<div class="bz"><div><span>Al número</span><b>' + esc(fmtPhone(i.bizum)) + '</b></div><button type="button" data-copy="' + esc(i.bizum) + '">Copiar</button></div>'
+        : '<div class="bz"><div><span>Al número</span><b style="font-size:15px">Toni te lo pasa por WhatsApp</b></div></div>') +
+      '<div class="bz"><div><span>Concepto (para que sepa que es tuyo)</span><b>' + esc(i.concept) + '</b></div><button type="button" data-copy="' + esc(i.concept) + '">Copiar</button></div></div>' +
+      '<p class="note">La señal se descuenta del precio final (' + esc(i.price) + '). Cuando la reciba, te confirmo la cita' + ' y te llega un email si me dejaste el tuyo.</p></div>' +
+      '<div class="stack"><a class="btn wa" href="' + esc(contact('¡Hola Toni! Ya te he hecho el Bizum de la señal (' + i.deposit + ', concepto ' + i.concept + ') para el ' + lc(i.when) + '.')) + '" target="_blank" rel="noopener">' + 'Ya he hecho el Bizum: avisar a Toni' + '</a>' +
+      '<button type="button" class="btn ghost" data-act="change">Cambiar de hora</button></div>' + summary();
+  }
+
+  function gcal(){
+    var start = parseYmd(info.date), hh = +info.time.slice(0, 2), mm = +info.time.slice(3), end = hh * 60 + mm + (info.minutes || 120);
+    var f = function(mins){ return ymd(start).replace(/-/g, '') + 'T' + pad(Math.floor(mins / 60)) + pad(mins % 60) + '00'; };
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Tatuaje · ' + info.business) + '&dates=' + f(hh * 60 + mm) + '/' + f(end) +
+      '&ctz=Europe/Madrid&location=' + encodeURIComponent(info.place);
+  }
+
+  function doHold(){
+    if (state.busy) return;
+    state.busy = true; state.error = ''; draw();
+    var go = DEMO ? wait(800).then(function(){ return { ok: true, ref: info.id, when: longDate(state.day) + ' a las ' + state.time, until: 'mañana a esta hora', deposit: info.deposit, concept: info.concept, bizum: info.bizum }; })
+      : safePost({ action: 'hold', date: state.day, time: state.time });
+    go.then(function(r){
+      state.busy = false;
+      if (!r || !r.ok) {
+        state.error = (r && r.message) || 'No se ha podido reservar. Inténtalo de nuevo.';
+        if (r && r.error === 'taken' && !DEMO) { info.days[state.day] = (info.days[state.day] || []).filter(function(t){ return t !== state.time; }); state.time = ''; }
+        return draw();
+      }
+      held = r;
+      info.estado = 'reservada'; info.when = r.when; info.until = r.until; info.date = state.day; info.time = state.time; state.changing = false;
+      draw(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, function(){
+      state.busy = false; state.error = 'Se ha cortado la conexión. Pulsa otra vez el botón: no se duplicará tu reserva.'; draw();
+    });
+  }
+
+  root.addEventListener('click', function(e){
+    var t = e.target.closest('[data-day],[data-time],[data-act],[data-copy]');
+    if (!t || state.busy) return;
+    if (t.dataset.copy) return copy(t.dataset.copy, 'Copiado');
+    if (t.dataset.day) { state.day = t.dataset.day; state.time = ''; state.error = ''; return draw(); }
+    if (t.dataset.time) { state.time = t.dataset.time; state.error = ''; draw(); var b = root.querySelector('[data-act="hold"]'); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    var a = t.dataset.act, keys = Object.keys(info.days || {}).sort();
+    if (a === 'prev') { state.week = Math.max(0, state.week - 1); return draw(); }
+    if (a === 'next') { state.week = Math.min(Math.ceil(keys.length / 7) - 1, state.week + 1); return draw(); }
+    if (a === 'hold') return doHold();
+    if (a === 'change') { state.changing = true; state.day = ''; state.time = ''; if (DEMO && !info.days) info.days = demoInfo().days; draw(); var p = document.getElementById('picker'); if (p) p.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (a === 'keep') { state.changing = false; return draw(); }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
