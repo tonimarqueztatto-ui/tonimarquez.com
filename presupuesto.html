@@ -155,7 +155,7 @@
     return { ok: true, id: 'TM000000-DEMO', estado: 'presupuestada', name: 'Laura', idea: 'El nombre de mi hija en lettering en el antebrazo,\ncon su fecha de nacimiento debajo.',
       estilo: 'Lettering', size: 'Mediano (10–15 cm)', zona: 'Brazo o antebrazo', price: '150 €–180 €', minutes: 120, duration: '2 h', sessions: 1,
       note: 'Incluye el diseño. Te lo enseño antes de empezar y lo ajustamos juntos.', deposit: '50 €', holdH: 24, cancelH: 48, place: 'Mollet del Vallès',
-      business: 'Toni Márquez Tattoo', instagram: 'toni_marquez_tattoo', whatsapp: '', bizum: '600000000', concept: 'TM000000-DEMO', from: from, days: days };
+      business: 'Toni Márquez Tattoo', instagram: 'toni_marquez_tattoo', whatsapp: '', bizum: '600000000', concept: 'Laura G', from: from, days: days };
   }
 
   function load(){
@@ -247,7 +247,7 @@
         : '<div class="bz"><div><span>Al número</span><b style="font-size:15px">Toni te lo pasa por WhatsApp</b></div></div>') +
       '<div class="bz"><div><span>Concepto (para que sepa que es tuyo)</span><b>' + esc(i.concept) + '</b></div><button type="button" data-copy="' + esc(i.concept) + '">Copiar</button></div></div>' +
       '<p class="note">La señal se descuenta del precio final (' + esc(i.price) + '). Cuando la reciba, te confirmo la cita' + ' y te llega un email si me dejaste el tuyo.</p></div>' +
-      '<div class="stack"><a class="btn wa" href="' + esc(contact('¡Hola Toni! Ya te he hecho el Bizum de la señal (' + i.deposit + ', concepto ' + i.concept + ') para el ' + lc(i.when) + '.')) + '" target="_blank" rel="noopener">' + 'Ya he hecho el Bizum: avisar a Toni' + '</a>' +
+      '<div class="stack"><a class="btn wa" href="' + esc(contact('¡Hola Toni! Ya te he hecho el Bizum de la señal (' + i.deposit + ', concepto «' + i.concept + '») para el ' + lc(i.when) + '.')) + '" target="_blank" rel="noopener">' + 'Ya he hecho el Bizum: avisar a Toni' + '</a>' +
       '<button type="button" class="btn ghost" data-act="change">Cambiar de hora</button></div>' + summary();
   }
 
@@ -261,7 +261,7 @@
   function doHold(){
     if (state.busy) return;
     state.busy = true; state.error = ''; draw();
-    var go = DEMO ? wait(800).then(function(){ return { ok: true, ref: info.id, when: longDate(state.day) + ' a las ' + state.time, until: 'mañana a esta hora', deposit: info.deposit, concept: info.concept, bizum: info.bizum }; })
+    var go = DEMO ? wait(800).then(function(){ return { ok: true, ref: info.id, when: longDate(state.day) + ' a las ' + state.time, until: 'mañana a esta hora', deposit: info.deposit, concept: 'Laura G ' + parseYmd(state.day).getDate() + ' ' + MESES[parseYmd(state.day).getMonth()].slice(0, 3), bizum: info.bizum }; })
       : safePost({ action: 'hold', date: state.day, time: state.time });
     go.then(function(r){
       state.busy = false;
@@ -271,7 +271,7 @@
         return draw();
       }
       held = r;
-      info.estado = 'reservada'; info.when = r.when; info.until = r.until; info.date = state.day; info.time = state.time; state.changing = false;
+      info.estado = 'reservada'; info.concept = r.concept || info.concept; info.when = r.when; info.until = r.until; info.date = state.day; info.time = state.time; state.changing = false;
       draw(); window.scrollTo({ top: 0, behavior: 'smooth' });
     }, function(){
       state.busy = false; state.error = 'Se ha cortado la conexión. Pulsa otra vez el botón: no se duplicará tu reserva.'; draw();
